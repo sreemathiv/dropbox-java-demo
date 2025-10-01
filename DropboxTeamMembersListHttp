@@ -1,0 +1,51 @@
+package com.cloudeagle;
+
+import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class DropboxTeamMembersListHttp {
+
+    public static void main(String[] args) {
+        String accessToken = ""; // Replace with your Dropbox token
+        String urlString = "https://api.dropboxapi.com/2/team/members/list";
+
+        try {
+            URL url = new URL(urlString);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            
+            // Set request method and headers
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("Authorization", "Bearer " + accessToken);
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setDoOutput(true); // Important for POST
+
+            // Request body (can include limit, cursor, etc.)
+            String jsonBody = "{ \"limit\": 10 }";
+
+            try (OutputStream os = connection.getOutputStream()) {
+                byte[] input = jsonBody.getBytes("utf-8");
+                os.write(input, 0, input.length);
+            }
+
+            // Read the response
+            int status = connection.getResponseCode();
+            InputStream is = (status >= 200 && status < 300) ? connection.getInputStream() : connection.getErrorStream();
+
+            BufferedReader br = new BufferedReader(new InputStreamReader(is, "utf-8"));
+            StringBuilder response = new StringBuilder();
+            String line;
+
+            while ((line = br.readLine()) != null) {
+                response.append(line).append("\n");
+            }
+
+            System.out.println("Response:\n" + response.toString());
+
+            connection.disconnect();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
